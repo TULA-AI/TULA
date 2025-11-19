@@ -1,0 +1,116 @@
+# app/routers/test_session.py
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from pydantic import BaseModel
+from uuid import uuid4
+from typing import Optional
+from app.services.session_manager import (
+    create_session,
+    get_next_question,
+    submit_answer,
+    complete_test,
+    SESSIONS,
+    attach_resume_to_session,
+    get_all_reports,
+)
+
+router = APIRouter(prefix="/test", tags=["Test Session"])
+
+
+# ------------------- Request Models -------------------
+
+class CreateSessionRequest(BaseModel):
+    candidate_name: str
+    candidate_email: str
+    job_id: str
+    job_description: str
+    duration_minutes: int = 30
+
+
+class SubmitAnswerRequest(BaseModel):
+    question_id: str
+    answer: str
+
+
+# ------------------- HR Creates Invite -------------------
+
+@router.post("/create")
+def create_test_session(payload: CreateSessionRequest):
+    session_id, token = create_session(
+        payload.candidate_name,
+        payload.candidate_email,
+        payload.job_id,
+        payload.job_description,
+        payload.duration_minutes,
+    )
+    return {
+        "session_id": session_id,
+        "token": token,  # frontend expects `token`
+        "test_link": f"http://localhost:3001/test?token={token}"
+    }
+
+
+# ------------------- Candidate Starts Test -------------------
+
+@router.get("/start")
+def start_test(token: str):
+    for session_id, session in SESSIONS.items():
+        if session.get("invite_token") == token:
+            return {"session_id": session_id}
+
+    raise HTTPException(status_code=404, detail="Invalid token")
+
+
+# ------------------- Candidate Upload Resume -------------------
+
+@router.post("/{session_id}/upload-resume")
+async def upload_resume(
+    session_id: str,
+    resume: UploadFile = File(...),
+    name: str = Form(...),
+    email: str = Form(...)
+):
+    if session_id not in SESSIONS:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    # Save file to temp location and attach to session (parsing happens in session manager)
+    content = await resume.read()
+    filename = resume.filename
+    attach_resume_to_session(session_id, filename, content, name, email)
+
+    return {"status": "uploaded"}
+
+
+# ------------------- Question Flow -------------------
+
+@router.get("/{session_id}/next")
+def fetch_next(session_id: str):
+    question = get_next_question(session_id)
+    if not question:
+        raise HTTPException(status_code=404, detail="No more questions")
+    return question
+
+
+@router.post("/{session_id}/answer")
+def submit_test_answer(session_id: str, payload: SubmitAnswerRequest):
+    res = submit_answer(session_id, payload.question_id, payload.answer)
+    if res is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return {"status": "recorded"}
+
+
+@router.post("/{session_id}/complete")
+def complete_test_session(session_id: str):
+    report = complete_test(session_id)
+    if not report:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return report
+
+
+# ------------------- HR: List Results -------------------
+
+@router.get("/results")
+def all_results():
+    """
+    Return a list of session reports for sessions that have at least one answer or are completed.
+    """
+    return get_all_reports()

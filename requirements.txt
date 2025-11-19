@@ -1,0 +1,7 @@
+langchain
+pymilvus
+google-generativeai
+fastapi
+uvicorn
+python-dotenv
+sentence-transformers

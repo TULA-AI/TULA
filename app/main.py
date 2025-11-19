@@ -1,0 +1,33 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.routers.pipeline import router as pipeline_router
+from app.routers import test_session
+
+origins = [
+    "http://localhost:3000",  # React/Next.js dev server
+    "http://127.0.0.1:3000"
+]
+
+app = FastAPI(
+    title="TULA Resume Skill Verification API",
+    version="1.0.0",
+    description="RAG-powered skill validation system backend"
+)
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Routers
+app.include_router(pipeline_router, prefix="/pipeline", tags=["pipeline"])
+app.include_router(test_session.router)
+
+# Root endpoint
+@app.get("/")
+def root():
+    return {"message": "Backend running successfully!"}

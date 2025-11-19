@@ -1,0 +1,25 @@
+Job Title: Data Scientist
+
+Company Overview:
+We are seeking a skilled Data Scientist to join our analytics team and help drive data-informed decisions across the organization. The ideal candidate will have experience with statistical modeling, machine learning, and data visualization.
+
+Key Responsibilities:
+- Collect, clean, and analyze large structured and unstructured datasets.
+- Develop predictive and classification models using Python (scikit-learn, TensorFlow, or PyTorch).
+- Design A/B experiments and analyze outcomes to optimize business decisions.
+- Build dashboards and automated data pipelines for key metrics.
+- Collaborate with engineering and product teams to deploy models into production.
+
+Required Skills:
+- Strong programming skills in Python and SQL.
+- Proficiency in data manipulation libraries (pandas, NumPy) and visualization tools (matplotlib, seaborn, Plotly).
+- Experience with machine learning frameworks (scikit-learn, TensorFlow, or PyTorch).
+- Understanding of statistical methods, hypothesis testing, and model evaluation.
+- Familiarity with cloud platforms (AWS, GCP, or Azure) and containerization (Docker).
+
+Preferred Qualifications:
+- Master’s degree in Computer Science, Statistics, Mathematics, or related field.
+- Experience with big data tools (Spark, Hadoop).
+- Excellent communication and presentation skills.
+
+Location: Remote or Hybrid
