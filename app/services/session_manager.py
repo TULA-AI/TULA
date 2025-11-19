@@ -1,5 +1,6 @@
 # app/services/session_manager.py
 
+import json
 from uuid import uuid4
 from datetime import datetime, timedelta
 from core.rag_pipeline import run_pipeline
