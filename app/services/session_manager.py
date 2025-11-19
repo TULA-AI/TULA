@@ -215,9 +215,8 @@ def submit_answer(session_id: str, question_id: str, answer: str):
     
     # Re-evaluate the session immediately after an answer is submitted
     # This ensures adaptive logic has the latest evaluation
-    current_questions_for_eval = [item["question"] for item in session["asked_questions"]] # Pass the question objects
     evaluation_report = evaluate_answers(
-        current_questions_for_eval, # Pass the list of question objects
+        session["asked_questions"], # Pass the full asked_questions list
         session.get("answers", {}),
         session.get("context_chunks", [])
     )
@@ -237,9 +236,8 @@ def complete_test(session_id: str):
         
     # Ensure score_report reflects all asked questions and answers
     # This was previously done in submit_answer, but ensure it's finalized here
-    current_questions_for_eval = [item["question"] for item in session["asked_questions"]]
     evaluation_report = evaluate_answers(
-        current_questions_for_eval,
+        session["asked_questions"],
         session.get("answers", {}),
         session.get("context_chunks", [])
     )

@@ -12,11 +12,15 @@ def evaluate_answers(questions, answers, reference_context: list = None):
     # Convert list of context chunks to a single string for the prompt
     context_str = "\n".join(reference_context) if reference_context else "No additional reference context provided."
 
-    for idx, q_obj in enumerate(questions):
-        qid = f"q_{idx}"
-        user_answer = answers.get(qid, "")
+    for item in questions: # `questions` is now the list of asked_question objects
+        qid = item.get("question_id")
+        q_obj = item.get("question", {})
+        
+        user_answer_obj = answers.get(qid, {})
+        user_answer = user_answer_obj.get("answer", "") # Get the actual answer string
+        
         question_text = q_obj.get("question", "")
-        question_difficulty = q_obj.get("difficulty", "medium") # Default to medium if not specified
+        question_difficulty = q_obj.get("difficulty", "medium")
 
         # Combine prompt elements from both files, including reference_context and difficulty
         prompt = f"""
