@@ -1,11 +1,5 @@
 # agents/retriever_agent.py
-from core.milvus_client import get_milvus_connection, search_similar_docs
-from sentence_transformers import SentenceTransformer
-
-embedder = SentenceTransformer("all-MiniLM-L6-v2")
-
 from core.milvus_client import search_similar_docs
-from sentence_transformers import SentenceTransformer
 
 def retrieve_domain_context(skills_text):
     """

@@ -12,6 +12,7 @@ from app.services.session_manager import (
     attach_resume_to_session,
     get_all_reports,
 )
+from app.services.minio_client import upload_file_to_minio # Import Minio client
 
 router = APIRouter(prefix="/test", tags=["Test Session"])
 
@@ -55,7 +56,7 @@ def create_test_session(payload: CreateSessionRequest):
 def start_test(token: str):
     for session_id, session in SESSIONS.items():
         if session.get("invite_token") == token:
-            return {"session_id": session_id}
+            return {"session_id": session_id, "expires_at": session.get("expires_at")}
 
     raise HTTPException(status_code=404, detail="Invalid token")
 
@@ -114,3 +115,20 @@ def all_results():
     Return a list of session reports for sessions that have at least one answer or are completed.
     """
     return get_all_reports()
+
+@router.post("/{session_id}/proctoring-upload")
+async def proctoring_upload(
+    session_id: str,
+    snapshot: UploadFile = File(...)
+):
+    if session_id not in SESSIONS:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    content = await snapshot.read()
+    filename = f"proctoring/{session_id}/{snapshot.filename}"
+    
+    success = upload_file_to_minio(content, filename, content_type=snapshot.content_type)
+    if not success:
+        raise HTTPException(status_code=500, detail="Failed to upload snapshot to Minio")
+
+    return {"status": "uploaded", "filename": filename}

@@ -7,11 +7,14 @@ from agents.generator_agent import generate_questions
 def run_pipeline(resume_text, jd_text):
     """Runs full pipeline: parse → retrieve → generate questions."""
 
-    skills = parse_resume_and_jd(resume_text, jd_text)
-    context_chunks = retrieve_domain_context(skills)
-    questions = generate_questions(context_chunks)
+    parser_output = parse_resume_and_jd(resume_text, jd_text)
+    common_skills = parser_output.get("common_skills", [])
+
+    context_chunks = retrieve_domain_context(common_skills)
+    question_pool = generate_questions(context_chunks)
 
     return {
-        "skills": skills,
-        "questions": questions
+        "parser_output": parser_output,
+        "question_pool": question_pool, # Changed 'questions' to 'question_pool'
+        "context_chunks": context_chunks,
     }
