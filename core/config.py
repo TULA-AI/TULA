@@ -13,3 +13,15 @@ GEMINI_PARSER_MODEL = "gemini-2.5-flash"
 GEMINI_GENERATOR_MODEL = "gemini-2.5-flash"
 GEMINI_EVALUATOR_MODEL = "gemini-2.5-flash"
 
+# Email Configuration
+EMAIL_HOST = os.getenv("EMAIL_HOST")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", 587))
+EMAIL_USERNAME = os.getenv("EMAIL_USERNAME")
+EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD")
+EMAIL_SENDER = os.getenv("EMAIL_SENDER", "no-reply@example.com")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+
+# HR Authentication
+HR_USERNAME = os.getenv("HR_USERNAME", "admin")
+HR_PASSWORD = os.getenv("HR_PASSWORD", "admin123")
+

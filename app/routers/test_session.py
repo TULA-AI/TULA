@@ -1,5 +1,5 @@
 # app/routers/test_session.py
-from fastapi import APIRouter, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 from pydantic import BaseModel
 from uuid import uuid4
 from typing import Optional
@@ -13,6 +13,8 @@ from app.services.session_manager import (
     get_all_reports,
 )
 from app.services.minio_client import upload_file_to_minio # Import Minio client
+from app.services.email_service import send_invite_email # Import email service
+from app.routers.auth_router import get_current_user # Import auth dependency
 
 router = APIRouter(prefix="/test", tags=["Test Session"])
 
@@ -35,7 +37,7 @@ class SubmitAnswerRequest(BaseModel):
 # ------------------- HR Creates Invite -------------------
 
 @router.post("/create")
-def create_test_session(payload: CreateSessionRequest):
+def create_test_session(payload: CreateSessionRequest, token: str = Depends(get_current_user)):
     session_id, token = create_session(
         payload.candidate_name,
         payload.candidate_email,
@@ -43,10 +45,21 @@ def create_test_session(payload: CreateSessionRequest):
         payload.job_description,
         payload.duration_minutes,
     )
+    test_link = f"http://localhost:3001/test?token={token}"
+    
+    # Send invitation email
+    email_sent = send_invite_email(
+        to_email=payload.candidate_email,
+        token=token,
+        test_link=test_link,
+        candidate_name=payload.candidate_name,
+    )
+    
     return {
         "session_id": session_id,
         "token": token,  # frontend expects `token`
-        "test_link": f"http://localhost:3001/test?token={token}"
+        "test_link": test_link,
+        "email_sent": email_sent
     }
 
 
@@ -110,7 +123,7 @@ def complete_test_session(session_id: str):
 # ------------------- HR: List Results -------------------
 
 @router.get("/results")
-def all_results():
+def all_results(token: str = Depends(get_current_user)):
     """
     Return a list of session reports for sessions that have at least one answer or are completed.
     """
