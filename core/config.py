@@ -25,3 +25,6 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
 HR_USERNAME = os.getenv("HR_USERNAME", "admin")
 HR_PASSWORD = os.getenv("HR_PASSWORD", "admin123")
 
+# Test Configuration
+MAX_QUESTIONS = 5
+

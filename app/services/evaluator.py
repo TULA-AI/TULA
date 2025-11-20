@@ -12,6 +12,8 @@ def evaluate_answers(questions, answers, reference_context: list = None):
     # Convert list of context chunks to a single string for the prompt
     context_str = "\n".join(reference_context) if reference_context else "No additional reference context provided."
 
+    print(f"DEBUG: evaluate_answers called with {len(questions)} questions and {len(answers)} answers.")
+
     for item in questions: # `questions` is now the list of asked_question objects
         qid = item.get("question_id")
         q_obj = item.get("question", {})
@@ -21,6 +23,9 @@ def evaluate_answers(questions, answers, reference_context: list = None):
         
         question_text = q_obj.get("question", "")
         question_difficulty = q_obj.get("difficulty", "medium")
+
+        print(f"DEBUG: Evaluating QID: {qid}, Question: {question_text[:50]}...")
+        print(f"DEBUG: User Answer: {user_answer[:50]}...")
 
         # Combine prompt elements from both files, including reference_context and difficulty
         prompt = f"""
@@ -48,8 +53,10 @@ def evaluate_answers(questions, answers, reference_context: list = None):
         try:
             response = model.generate_content(prompt)
             result = response.text
+            print(f"DEBUG: Gemini raw response: {result[:100]}...")
         except Exception as e:
             result = {"error": str(e)}
+            print(f"DEBUG: Exception during Gemini call: {e}")
 
         # Store the original question object along with the evaluation
         scored_results.append({
@@ -57,5 +64,6 @@ def evaluate_answers(questions, answers, reference_context: list = None):
             "answer": user_answer,
             "evaluation": result
         })
-
+    
+    print(f"DEBUG: evaluate_answers returning {len(scored_results)} scored results.")
     return scored_results
