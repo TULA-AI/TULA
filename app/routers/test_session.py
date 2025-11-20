@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 from pydantic import BaseModel
 from uuid import uuid4
 from typing import Optional
+from fastapi import BackgroundTasks # Import BackgroundTasks
 from app.services.session_manager import (
     create_session,
     get_next_question,
@@ -97,8 +98,8 @@ async def upload_resume(
 # ------------------- Question Flow -------------------
 
 @router.get("/{session_id}/next")
-def fetch_next(session_id: str):
-    question = get_next_question(session_id)
+def fetch_next(session_id: str, background_tasks: BackgroundTasks):
+    question = get_next_question(session_id, background_tasks)
     if not question:
         raise HTTPException(status_code=404, detail="No more questions")
     return question

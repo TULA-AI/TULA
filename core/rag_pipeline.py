@@ -1,7 +1,7 @@
 # core/rag_pipeline.py
 from agents.parser_agent import parse_resume_and_jd
 from agents.retriever_agent import retrieve_domain_context
-from agents.generator_agent import generate_questions
+from agents.generator_agent import generate_initial_question_pool # Renamed import
 
 
 def run_pipeline(resume_text, jd_text):
@@ -11,7 +11,7 @@ def run_pipeline(resume_text, jd_text):
     common_skills = parser_output.get("common_skills", [])
 
     context_chunks = retrieve_domain_context(common_skills)
-    question_pool = generate_questions(context_chunks)
+    question_pool = generate_initial_question_pool(context_chunks) # Renamed function call
 
     return {
         "parser_output": parser_output,
