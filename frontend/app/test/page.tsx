@@ -260,10 +260,16 @@ function CandidateTest({ sessionId, expiresAt }: { sessionId: string | null; exp
 
   useEffect(() => {
     if (!sessionId) return;
-    const loadNext = async () => {
+
+    const initialLoad = async () => {
       setError(null);
       setLoading(true);
       try {
+        // Ensure proctoring is started before loading the first question
+        if (!proctoringEnabled) {
+          await startProctoring();
+        }
+
         const q = await fetch(`${API_BASE}/test/${sessionId}/next`);
         if (q.status === 404) {
           const comp = await fetch(`${API_BASE}/test/${sessionId}/complete`, { method: "POST" });
@@ -281,10 +287,8 @@ function CandidateTest({ sessionId, expiresAt }: { sessionId: string | null; exp
         setLoading(false);
       }
     };
-    if (!proctoringEnabled) {
-      startProctoring();
-    }
-    loadNext();
+    
+    initialLoad();
   }, [sessionId]);
 
   if (!sessionId) {
