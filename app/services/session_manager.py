@@ -205,6 +205,32 @@ def build_report(session_id: str):
     session = SESSIONS.get(session_id)
     if not session:
         return None
+
+    # Calculate overall score
+    overall_score = 0.0
+    total_score = 0
+    num_scored_questions = 0
+    
+    score_report = session.get("score_report", [])
+    if score_report:
+        for report_item in score_report:
+            try:
+                eval_str = report_item.get("evaluation", "{}")
+                eval_obj = json.loads(eval_str.replace("```json", "").replace("```", ""))
+                correctness = eval_obj.get("correctness", 0)
+                reasoning = eval_obj.get("reasoning", 0)
+                
+                # Each question is out of 10 (5+5), so we add them up
+                total_score += correctness + reasoning
+                num_scored_questions += 1
+            except (json.JSONDecodeError, AttributeError):
+                continue # Skip items with malformed evaluation
+
+    if num_scored_questions > 0:
+        # Average score out of 10, then scale to 5
+        average_score_out_of_10 = total_score / num_scored_questions
+        overall_score = (average_score_out_of_10 / 10) * 5
+
     return {
         "session_id": session_id,
         "candidate_email": session.get("candidate_email"),
@@ -215,6 +241,7 @@ def build_report(session_id: str):
         "questions_asked": [q["question"] for q in session.get("asked_questions", [])],
         "difficulty_path": session.get("difficulty_path", []),
         "score_report": session.get("score_report"),
+        "overall_score": round(overall_score, 2), # Add overall score, rounded to 2 decimal places
         "resume_filename": session.get("resume_filename"),
         "resume_parsed": session.get("resume_parsed"),
         "job_description": session.get("job_description"),
